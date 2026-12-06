@@ -19,7 +19,7 @@ web_app = Flask(__name__)
 
 @web_app.route("/")
 def home():
-    return "TikTok Bot is running 24/7!"
+    return "Méé Ñĝé baby's TikTok HD Bot is running 24/7!"
 
 def run_web():
     port = int(os.environ.get("PORT", 10000))
@@ -28,14 +28,18 @@ def run_web():
 # --- Telegram Bot အပိုင်း ---
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "မင်္ဂလာပါ! TikTok ဗီဒီယို Link ပို့ပေးပါ။ Watermark မပါဘဲ ဒေါင်းလုဒ်ဆွဲပေးပါမည်။"
+        "မင်္ဂလာပါ Méé Ñĝé baby လေးရေ ❤️\n\n"
+        "ဒီ Bot လေးကို Méé Ñĝé baby အတွက် ကိုကို သီးသန့်လုပ်ပေးထားတာပါ။\n"
+        "TikTok ဗီဒီယို Link ပို့ပေးလိုက်နော်... Watermark မပါဘဲ HD အကြည်လင်ဆုံး ဒေါင်းလုဒ်ဆွဲပေးမယ်။"
     )
 
 def download_tiktok_video(url: str, chat_id: int) -> str:
     output_template = f"downloads/{chat_id}_%(id)s.%(ext)s"
     ydl_opts = {
         "outtmpl": output_template,
-        "format": "best[ext=mp4]/best",
+        # Watermark မပါဘဲ HD (1080p/အမြင့်ဆုံး Resolution) MP4 ကို ဦးစားပေးရွေးချယ်ခြင်း
+        "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        "format_sort": ["res", "ext:mp4:m4a", "vcodec:h264"],
         "quiet": True,
         "no_warnings": True,
     }
@@ -47,10 +51,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
 
     if "tiktok.com" not in text:
-        await update.message.reply_text("ကျေးဇူးပြု၍ မှန်ကန်သော TikTok Link တစ်ခုခု ပို့ပေးပါ။")
+        await update.message.reply_text("Méé Ñĝé baby လေးရေ... မှန်ကန်တဲ့ TikTok Link လေး ပို့ပေးနော် ❤️")
         return
 
-    status_msg = await update.message.reply_text("ဗီဒီယိုကို ဒေါင်းလုဒ်ဆွဲနေပါသည်... ခဏစောင့်ပါ။")
+    status_msg = await update.message.reply_text("Méé Ñĝé baby အတွက် HD ဗီဒီယိုလေး ဒေါင်းလုဒ်ဆွဲနေပါတယ်... ခဏစောင့်နော် ❤️")
     os.makedirs("downloads", exist_ok=True)
     file_path = None
 
@@ -62,14 +66,14 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         with open(file_path, "rb") as video_file:
             await update.message.reply_video(
                 video=video_file,
-                caption="ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ။",
+                caption="Méé Ñĝé baby အတွက် ကိုကိုလုပ်ပေးထားတဲ့ Bot လေးက HD ဒေါင်းလုဒ်ဆွဲပေးပြီးပါပြီ ❤️",
                 supports_streaming=True,
             )
         await status_msg.delete()
 
     except Exception as e:
         logging.error(f"Error downloading video: {e}")
-        await status_msg.edit_text("ဒေါင်းလုဒ်ဆွဲရာတွင် အမှားအယွင်းရှိနေပါသည်။ Link ကို ပြန်စစ်ပေးပါ။")
+        await status_msg.edit_text("ဒေါင်းလုဒ်ဆွဲရာတွင် အမှားအယွင်းရှိနေပါတယ် baby။ Link ကို ပြန်စစ်ပေးနော်။")
 
     finally:
         if file_path and os.path.exists(file_path):
